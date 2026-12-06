@@ -207,3 +207,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 .toast.error { background: var(--red); color: #fff; }
+
+/* aksesibilitas: focus keyboard */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

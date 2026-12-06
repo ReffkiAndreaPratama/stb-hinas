@@ -6,6 +6,7 @@ Paket untuk **EC6108V9C (Hi3798MV100, armv7)** setelah di-flash ke **HiNAS (Ubun
 | --- | --- | --- |
 | `dashboard/` | Jam + cuaca fullscreen untuk dapur (auto-start kiosk) | STB (browser) |
 | `remote/` | Pemutar media mpv + remote dari HP | STB (mpv + Python) |
+| `launcher/` | Pilih ROM dan jalankan RetroArch dari HP | STB (Python) |
 | `setup/` | Skrip pemasangan otomatis di STB | STB |
 
 Instruksi flashing STB-nya ada di folder `EC6108V9C/PANDUAN.md` (terpisah).
@@ -58,9 +59,7 @@ Kalau TV hitam, atur opsi mpv di `/etc/default/stb-remote`, mis:
 MPV_OPTS="--vo=gpu --gpu-context=drm --hwdec=auto-safe"
 ```
 
-## 3. Retro console (RetroArch)
-
-```bash
+## 3. Retro console (RetroArch)```bash
 sudo bash setup/install-retroarch.sh
 ```
 
@@ -73,7 +72,21 @@ Ekspektasi realistis untuk box ini (quad Cortex-A7, 1 GB RAM):
 | --- | --- |
 | NES, Game Boy, Game Boy Advance, Sega Genesis | PS1, Nintendo 64, PSP |
 
-## 4. STB lain (multi-model)
+## 4. Launcher ROM di HP
+
+Padanan remote untuk RetroArch: buka dari HP, pilih ROM, dan RetroArch langsung
+jalan di STB dengan core yang tepat.
+
+```bash
+python3 launcher/rom_launcher.py     # di STB
+```
+
+- Salin ROM ke `/srv/roms/<platform>/` (mis. `nes/`, `snes/`, `gba/`).
+- Buka `http://IP-STB:8760/` di HP.
+- Atur path core di `launcher/launcher.json` (lihat contoh di bagian atas `rom_launcher.py`).
+- Tombol **Hentikan** mematikan RetroArch dari HP.
+
+## 5. STB lain (multi-model)
 
 Semua skrip di `setup/` **tidak terikat model** - selama box menjalankan HiNAS/Linux
 (semua box HiSilicon: EC6108V9, EC6108V9C, EC6108V9U, M101, dsb.), paket ini bisa dipakai:
@@ -114,6 +127,7 @@ Perbedaan antar model umumnya di HDMI/kernel (bukan di skrip kami), jadi hasil
 stb-hinas/
   dashboard/   index.html · style.css · app.js
   remote/      mpv_bridge.py · index.html · style.css · app.js
+  launcher/    rom_launcher.py · index.html · style.css · app.js
   setup/       stb-common.sh · check-stb.sh
                install-dashboard.sh · install-media-remote.sh · install-retroarch.sh
                uninstall-all.sh

@@ -236,3 +236,10 @@ dialog::backdrop { background: rgba(0, 0, 0, .7); }
   .dash { grid-template-columns: 1fr; align-content: start; overflow-y: auto; height: calc(100vh - 4vmin); }
   .clock { font-size: 24vw; }
 }
+
+/* aksesibilitas: focus keyboard */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}

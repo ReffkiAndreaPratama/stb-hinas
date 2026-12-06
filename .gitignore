@@ -6,3 +6,6 @@ Desktop.ini
 # Editor
 .vscode/
 .idea/
+
+# Config lokal launcher (berisi path core perangkat)
+launcher/launcher.json

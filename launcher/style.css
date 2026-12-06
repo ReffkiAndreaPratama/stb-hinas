@@ -1,0 +1,103 @@
+/* ROM Launcher - gaya konsol retro */
+:root {
+  --bg: #131313;
+  --panel: #1c1c1a;
+  --line: #2e2e2a;
+  --text: #f4f1e8;
+  --muted: #8f8b7e;
+  --lime: #c9f45f;
+  --cyan: #8df3ff;
+  --pink: #ff9de2;
+  --yellow: #ffe66d;
+  --red: #ff5d4d;
+  --mono: "Cascadia Mono", Consolas, ui-monospace, Menlo, monospace;
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--sans); }
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(60vw 60vw at 90% -10%, rgba(141, 243, 255, .08), transparent 60%),
+    radial-gradient(50vw 50vw at -10% 110%, rgba(201, 244, 95, .07), transparent 60%),
+    var(--bg);
+}
+button { font-family: inherit; color: inherit; }
+
+.topbar {
+  position: sticky; top: 0; z-index: 20;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 16px; background: rgba(19, 19, 19, .85);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border-bottom: 2px solid var(--line);
+}
+.wordmark { display: inline-flex; align-items: center; gap: 8px; font-family: var(--mono); font-weight: 700; font-size: 15px; letter-spacing: .08em; }
+.wordmark .dim { color: var(--muted); }
+.led { width: 9px; height: 9px; border-radius: 50%; background: var(--red); }
+.led.on { background: var(--lime); box-shadow: 0 0 8px rgba(201, 244, 95, .8); }
+.status { font-family: var(--mono); font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .1em; }
+
+.wrap { max-width: 640px; margin: 0 auto; padding: 14px; display: flex; flex-direction: column; gap: 14px; }
+
+.card { background: var(--panel); border: 2px solid var(--line); border-radius: 14px; padding: 14px; }
+.card-head { display: flex; align-items: center; justify-content: space-between; }
+.list-label { font-family: var(--mono); font-size: 11px; font-weight: 700; letter-spacing: .14em; color: var(--muted); }
+.mini {
+  border: 2px solid var(--line); background: transparent; color: var(--text);
+  border-radius: 7px; width: 30px; height: 30px; font-size: 14px; cursor: pointer;
+}
+.mini:hover { border-color: var(--lime); color: var(--lime); }
+
+.now { display: flex; align-items: center; gap: 12px; }
+.now-label { font-family: var(--mono); font-size: 9px; letter-spacing: .14em; color: var(--muted); }
+.now-rom { flex: 1; min-width: 0; font-family: var(--mono); font-size: 13px; font-weight: 700; color: var(--lime); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.btn {
+  border: 2px solid var(--line); background: transparent; color: var(--text);
+  padding: 8px 14px; border-radius: 9px; font-weight: 800; font-size: 12.5px; cursor: pointer;
+}
+.btn:hover { border-color: var(--lime); }
+.btn-danger { color: var(--red); border-color: rgba(255, 93, 77, .5); }
+.btn-danger:hover { border-color: var(--red); background: rgba(255, 93, 77, .08); }
+.btn:disabled { opacity: .4; cursor: default; }
+
+.filters { display: flex; gap: 6px; flex-wrap: wrap; }
+.chip {
+  border: 2px solid var(--line); background: transparent; color: var(--text);
+  font-family: var(--mono); font-size: 10.5px; text-transform: uppercase; letter-spacing: .06em;
+  padding: 5px 10px; border-radius: 999px; cursor: pointer;
+}
+.chip.active { background: var(--lime); border-color: var(--lime); color: #131313; font-weight: 700; }
+
+.rom-list { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; max-height: 55vh; overflow: auto; }
+.rom-row {
+  display: flex; align-items: center; gap: 10px;
+  border: 2px solid var(--line); border-radius: 9px;
+  background: #171714; padding: 9px 11px;
+  font-family: var(--mono); font-size: 12.5px; cursor: pointer; text-align: left;
+}
+.rom-row:hover { border-color: var(--cyan); }
+.rom-row .plat {
+  flex: none; font-size: 9px; font-weight: 700; text-transform: uppercase;
+  border: 1.5px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--cyan);
+}
+.rom-row .name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rom-row .size { flex: none; font-size: 10px; color: var(--muted); }
+.rom-row .play { flex: none; color: var(--lime); font-size: 13px; }
+.empty { color: var(--muted); font-family: var(--mono); font-size: 12px; }
+
+.toast {
+  position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px);
+  background: var(--yellow); color: #131313; border-radius: 9px; padding: 10px 16px;
+  font-weight: 800; font-size: 13px; opacity: 0; pointer-events: none;
+  transition: opacity .2s, transform .2s; z-index: 60; max-width: 88vw;
+}
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+.toast.error { background: var(--red); color: #fff; }
+
+/* aksesibilitas: focus keyboard */
+:focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 4px;
+}
