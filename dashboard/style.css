@@ -1,0 +1,238 @@
+/* Dapur Dashboard - jam & cuaca fullscreen */
+:root {
+  --bg: #131313;
+  --panel: #1c1c1a;
+  --line: #2e2e2a;
+  --text: #f4f1e8;
+  --muted: #8f8b7e;
+  --lime: #c9f45f;
+  --cyan: #8df3ff;
+  --pink: #ff9de2;
+  --yellow: #ffe66d;
+  --red: #ff5d4d;
+  --mono: "Cascadia Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+  --sans: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--bg);
+  color: var(--text);
+  font-family: var(--sans);
+  overflow: hidden;
+  cursor: default;
+}
+
+body {
+  background:
+    radial-gradient(60vw 60vw at 95% -10%, rgba(141, 243, 255, .10), transparent 60%),
+    radial-gradient(50vw 50vw at -10% 110%, rgba(201, 244, 95, .08), transparent 60%),
+    var(--bg);
+}
+
+.dash {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 2vw;
+  height: calc(100vh - 3.2vmin);
+  padding: 4vmin 5vmin 1vmin;
+  align-items: center;
+}
+
+/* ---------- jam ---------- */
+.clock-col { display: flex; flex-direction: column; justify-content: center; min-width: 0; }
+
+.daypart {
+  font-family: var(--mono);
+  font-size: clamp(14px, 1.6vmin, 20px);
+  font-weight: 700;
+  letter-spacing: .45em;
+  color: var(--lime);
+  margin-bottom: 1vmin;
+}
+
+.clock {
+  font-family: var(--mono);
+  font-size: clamp(90px, 19vmin, 260px);
+  font-weight: 700;
+  line-height: .95;
+  letter-spacing: -.04em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.clock .colon { color: var(--muted); animation: blink 2s step-end infinite; }
+@keyframes blink { 50% { opacity: .25; } }
+
+.date {
+  margin-top: 2vmin;
+  font-size: clamp(18px, 3.2vmin, 44px);
+  font-weight: 800;
+  color: var(--text);
+}
+.hijri {
+  margin-top: .8vmin;
+  font-family: var(--mono);
+  font-size: clamp(12px, 1.7vmin, 22px);
+  color: var(--muted);
+}
+
+/* ---------- cuaca ---------- */
+.weather-col {
+  display: flex;
+  flex-direction: column;
+  gap: 2vmin;
+  min-width: 0;
+  height: 100%;
+  justify-content: center;
+}
+
+.weather-now {
+  display: flex;
+  align-items: center;
+  gap: 3vmin;
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 2.2vmin;
+  padding: 3vmin 3.5vmin;
+}
+.w-icon { font-size: clamp(48px, 10vmin, 130px); line-height: 1; }
+.w-main { min-width: 0; }
+.w-temp {
+  font-family: var(--mono);
+  font-size: clamp(48px, 9vmin, 120px);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.w-temp .unit { font-size: .45em; color: var(--muted); margin-left: .1em; }
+.w-desc { font-size: clamp(16px, 2.6vmin, 34px); font-weight: 800; margin-top: .6vmin; }
+.w-meta {
+  margin-top: 1vmin;
+  font-family: var(--mono);
+  font-size: clamp(11px, 1.5vmin, 19px);
+  color: var(--muted);
+  display: flex;
+  gap: 1.6em;
+  flex-wrap: wrap;
+}
+
+/* strip jam-an */
+.hours {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(0, 1fr));
+  gap: 1.2vmin;
+}
+.hour-cell {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 1.6vmin;
+  padding: 1.4vmin .6vmin;
+  text-align: center;
+  min-width: 0;
+}
+.hour-cell .h-time { font-family: var(--mono); font-size: clamp(10px, 1.4vmin, 18px); color: var(--muted); font-weight: 700; }
+.hour-cell .h-icon { font-size: clamp(18px, 3.2vmin, 40px); line-height: 1.3; }
+.hour-cell .h-temp { font-family: var(--mono); font-size: clamp(12px, 1.8vmin, 24px); font-weight: 700; }
+.hour-cell.now { border-color: var(--lime); }
+.hour-cell.now .h-time { color: var(--lime); }
+
+/* strip hari */
+.days { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2vmin; }
+.day-cell {
+  background: var(--panel);
+  border: 2px solid var(--line);
+  border-radius: 1.6vmin;
+  padding: 1.5vmin;
+  display: flex;
+  align-items: center;
+  gap: 1.2vmin;
+  min-width: 0;
+}
+.day-cell .d-icon { font-size: clamp(20px, 3.4vmin, 42px); }
+.day-cell .d-info { min-width: 0; }
+.day-cell .d-name { font-size: clamp(11px, 1.5vmin, 18px); font-weight: 800; white-space: nowrap; }
+.day-cell .d-range { font-family: var(--mono); font-size: clamp(10px, 1.4vmin, 17px); color: var(--muted); white-space: nowrap; }
+.day-cell .d-range b { color: var(--text); }
+
+.w-city {
+  font-family: var(--mono);
+  font-size: clamp(12px, 1.6vmin, 20px);
+  color: var(--muted);
+  cursor: pointer;
+  align-self: flex-start;
+  padding: .4vmin 0;
+}
+.w-city:hover { color: var(--text); }
+
+/* ---------- status bawah ---------- */
+.status-strip {
+  position: fixed;
+  left: 0; right: 0; bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: .6vmin 5vmin;
+  font-family: var(--mono);
+  font-size: clamp(9px, 1.1vmin, 14px);
+  color: var(--muted);
+  letter-spacing: .08em;
+}
+.status-strip .err { color: var(--red); }
+
+/* ---------- dialog kota ---------- */
+dialog {
+  background: var(--panel);
+  color: var(--text);
+  border: 2px solid var(--line);
+  border-radius: 2vmin;
+  padding: 3vmin;
+  width: min(560px, 92vw);
+}
+dialog::backdrop { background: rgba(0, 0, 0, .7); }
+.city-form h2 { margin: 0 0 2vmin; font-size: clamp(18px, 2.4vmin, 28px); }
+.search-row { display: flex; gap: 1vmin; }
+.search-row input {
+  flex: 1;
+  background: var(--bg);
+  border: 2px solid var(--line);
+  color: var(--text);
+  border-radius: 1vmin;
+  padding: 1.4vmin 1.6vmin;
+  font-size: clamp(14px, 1.8vmin, 20px);
+  font-family: var(--mono);
+  outline: none;
+}
+.search-row input:focus { border-color: var(--lime); }
+.search-row button, .cancel-btn {
+  background: var(--lime);
+  color: #131313;
+  border: none;
+  border-radius: 1vmin;
+  font-weight: 800;
+  padding: 1.2vmin 2.4vmin;
+  font-size: clamp(13px, 1.6vmin, 18px);
+  cursor: pointer;
+  font-family: inherit;
+}
+.cancel-btn { background: transparent; color: var(--muted); border: 2px solid var(--line); margin-top: 2vmin; }
+.city-results { margin-top: 1.6vmin; display: flex; flex-direction: column; gap: .8vmin; max-height: 40vh; overflow: auto; }
+.city-result {
+  background: var(--bg);
+  border: 2px solid var(--line);
+  border-radius: 1vmin;
+  padding: 1.2vmin 1.6vmin;
+  cursor: pointer;
+  text-align: left;
+  color: var(--text);
+  font-size: clamp(13px, 1.7vmin, 19px);
+  font-family: inherit;
+}
+.city-result:hover { border-color: var(--lime); }
+.city-result small { color: var(--muted); display: block; margin-top: .2vmin; }
+
+@media (max-width: 700px), (max-aspect-ratio: 1/1) {
+  .dash { grid-template-columns: 1fr; align-content: start; overflow-y: auto; height: calc(100vh - 4vmin); }
+  .clock { font-size: 24vw; }
+}

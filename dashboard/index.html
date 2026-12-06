@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#131313">
+  <title>Dapur · Jam & Cuaca</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main class="dash">
+    <!-- KIRI: jam + tanggal -->
+    <section class="clock-col">
+      <div class="daypart" id="daypart">SIANG</div>
+      <div class="clock" id="clock">
+        <span id="h">--</span><span class="colon">:</span><span id="m">--</span>
+      </div>
+      <div class="date" id="date">Memuat…</div>
+      <div class="hijri" id="extraDate"></div>
+    </section>
+
+    <!-- KANAN: cuaca -->
+    <section class="weather-col">
+      <div class="weather-now" id="weatherNow">
+        <div class="w-icon" id="wIcon">⏳</div>
+        <div class="w-main">
+          <div class="w-temp"><span id="wTemp">--</span><span class="unit">°C</span></div>
+          <div class="w-desc" id="wDesc">Memuat cuaca…</div>
+          <div class="w-meta" id="wMeta"></div>
+        </div>
+      </div>
+
+      <div class="hours" id="hours"></div>
+      <div class="days" id="days"></div>
+
+      <div class="w-city" id="wCity" title="Ganti lokasi">📍 <span id="cityLabel">…</span></div>
+    </section>
+  </main>
+
+  <div class="status-strip">
+    <span id="statusText">menghubungkan…</span>
+    <span id="updatedAt"></span>
+  </div>
+
+  <!-- dialog ganti kota -->
+  <dialog id="cityDialog">
+    <form method="dialog" class="city-form">
+      <h2>Ganti Lokasi</h2>
+      <div class="search-row">
+        <input id="cityInput" placeholder="Nama kota, mis. Bandung" autocomplete="off">
+        <button type="button" id="citySearchBtn">Cari</button>
+      </div>
+      <div id="cityResults" class="city-results"></div>
+      <button value="cancel" class="cancel-btn">Batal</button>
+    </form>
+  </dialog>
+
+  <script src="app.js"></script>
+</body>
+</html>

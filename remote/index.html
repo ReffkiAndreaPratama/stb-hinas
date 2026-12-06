@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3efe6">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>Media Remote</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wordmark"><span class="led" id="mpvLed"></span>MPV<span class="dim">/REMOTE</span></div>
+    <span class="conn" id="connText">menghubungkan…</span>
+  </header>
+
+  <main class="wrap">
+    <!-- sekarang diputar -->
+    <section class="card now-playing">
+      <div class="np-label">SEDANG DIPUTAR</div>
+      <div class="np-title" id="npTitle">-</div>
+      <div class="np-path" id="npPath"></div>
+
+      <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" disabled>
+      <div class="time-row">
+        <span id="timeNow">0:00</span>
+        <span id="timeTotal">0:00</span>
+      </div>
+    </section>
+
+    <!-- kontrol -->
+    <section class="card controls">
+      <div class="transport">
+        <button class="key" id="prevBtn" title="Sebelumnya">⏮</button>
+        <button class="key" id="back10Btn" title="Mundur 10 detik">−10</button>
+        <button class="key big" id="playBtn" title="Play / Pause">▶</button>
+        <button class="key" id="fwd10Btn" title="Maju 10 detik">+10</button>
+        <button class="key" id="nextBtn" title="Berikutnya">⏭</button>
+      </div>
+      <button class="key stop" id="stopBtn">■ Berhenti</button>
+
+      <div class="volume-row">
+        <span class="vol-icon">🔊</span>
+        <input type="range" id="volumeBar" min="0" max="100" value="70" step="1">
+        <span class="vol-value" id="volumeValue">70</span>
+      </div>
+    </section>
+
+    <!-- daftar file -->
+    <section class="card">
+      <div class="card-head">
+        <span class="list-label">File Media</span>
+        <button class="mini" id="refreshFilesBtn">↻</button>
+      </div>
+      <div class="file-browser" id="fileBrowser"><p class="empty">Memuat…</p></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+  <script src="app.js"></script>
+</body>
+</html>
