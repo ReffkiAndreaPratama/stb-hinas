@@ -1,127 +1,136 @@
 # STB HiNAS Utility
 
-Paket untuk **EC6108V9C (Hi3798MV100, armv7)** setelah di-flash ke **HiNAS (Ubuntu 20.04 armhf)**:
+[![Platform: Linux](https://img.shields.io/badge/platform-Linux%20(HiNAS%2FUbuntu%20armhf)-8df3ff)](https://www.linux.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-c9f45f)](LICENSE)
 
-| Modul | Fungsi | Dijalankan di |
+Toolkit for the **EC6108V9C (Hi3798MV100, armv7)** after flashing it to
+**HiNAS (Ubuntu 20.04 armhf)**:
+
+| Module | Purpose | Runs on |
 | --- | --- | --- |
-| `dashboard/` | Jam + cuaca fullscreen untuk dapur (auto-start kiosk) | STB (browser) |
-| `remote/` | Pemutar media mpv + remote dari HP | STB (mpv + Python) |
-| `launcher/` | Pilih ROM dan jalankan RetroArch dari HP | STB (Python) |
-| `setup/` | Skrip pemasangan otomatis di STB | STB |
+| `dashboard/` | Fullscreen clock + weather for the kitchen (auto-start kiosk) | STB (browser) |
+| `remote/` | mpv media player + phone remote | STB (mpv + Python) |
+| `launcher/` | Pick a ROM and launch RetroArch from the phone | STB (Python) |
+| `setup/` | Automatic install scripts for the STB | STB |
 
-Instruksi flashing STB-nya ada di folder `EC6108V9C/PANDUAN.md` (terpisah).
+The STB flashing instructions are in the `EC6108V9C/PANDUAN.md` folder (separate).
 
-## 1. Dashboard dapur (jam + cuaca)
+*Versi Bahasa Indonesia: [README.id.md](README.id.md)*
 
-Tampilan fullscreen: jam besar, tanggal Indonesia, cuaca sekarang (suhu, terasa,
-kelembapan, angin), prakiraan 8 jam ke depan, dan 3 hari. Lokasi bisa diganti dengan
-menekan nama kota di pojok.
+## 1. Kitchen dashboard (clock + weather)
 
-- Sumber cuaca: **Open-Meteo** (gratis, tanpa API key, butuh internet di STB).
-- Jam tetap jalan walau internet mati.
-- Kursor otomatis disembunyikan (cocok untuk TV).
+Fullscreen display: big clock, Indonesian date, current weather (temperature,
+feels like, humidity, wind), 8-hour forecast, and 3 days. Location can be changed
+by tapping the city name in the corner.
 
-Pemasangan di STB:
+- Weather source: **Open-Meteo** (free, no API key, needs internet on the STB).
+- The clock keeps running even when the internet is down.
+- Cursor is hidden automatically (TV friendly).
+
+Install on the STB:
 
 ```bash
 sudo bash setup/install-dashboard.sh
 ```
 
-Script ini memasang server web lokal (port 8080), kiosk Midori fullscreen, dan
-auto-login tty1 → `startx` supaya langsung tampil saat STB menyala.
+This script installs a local web server (port 8080), the Midori fullscreen kiosk,
+and tty1 auto-login → `startx` so it appears as soon as the STB boots.
 
-Untuk mencoba dashboard di PC dulu (tanpa STB): buka `dashboard/index.html`
-lewat server kecil, mis.
+To try the dashboard on a PC first (without the STB), open `dashboard/index.html`
+through a small server, e.g.:
 
 ```powershell
-D:\telegram-ai-bot\venv\Scripts\python.exe -m http.server 8090 --directory stb-hinas\dashboard
+python -m http.server 8090 --directory stb-hinas\dashboard
 ```
 
 ## 2. Media remote (mpv)
 
-- `mpv_bridge.py` berjalan di STB: menjembatani mpv (IPC) ke HTTP, sekaligus
-  menyajikan remote untuk HP.
-- Remote di HP: play/pause, maju/mundur 10 dtk, seek bar, volume, stop, dan
-  daftar file media yang bisa langsung diputar.
-- File media disimpan di `/srv/media` (bisa diubah).
+- `mpv_bridge.py` runs on the STB: it bridges mpv (IPC) to HTTP and also serves
+  the remote for the phone.
+- Phone remote: play/pause, skip 10 s, seek bar, volume, stop, and a list of
+  media files that can be played directly.
+- Media files live in `/srv/media` (configurable).
 
-Pemasangan di STB:
+Install on the STB:
 
 ```bash
 sudo bash setup/install-media-remote.sh
 ```
 
-Lalu buka `http://IP-STB:8750/` di HP. Salin film/musik ke `/srv/media`.
+Then open `http://STB-IP:8750/` on the phone. Copy movies/music to `/srv/media`.
 
-Kalau TV hitam, atur opsi mpv di `/etc/default/stb-remote`, mis:
+If the TV stays black, set the mpv options in `/etc/default/stb-remote`, e.g.:
 
 ```
 MPV_OPTS="--vo=gpu --gpu-context=drm --hwdec=auto-safe"
 ```
 
-## 3. Retro console (RetroArch)```bash
+## 3. Retro console (RetroArch)
+
+```bash
 sudo bash setup/install-retroarch.sh
 ```
 
-Memasang RetroArch + core NES, SNES, Game Boy, GBA, Genesis, dengan folder ROM
-di `/srv/roms/<platform>`.
+Installs RetroArch + NES, SNES, Game Boy, GBA, and Genesis cores, with ROM
+folders in `/srv/roms/<platform>`.
 
-Ekspektasi realistis untuk box ini (quad Cortex-A7, 1 GB RAM):
+Realistic expectations for this box (quad Cortex-A7, 1 GB RAM):
 
-| Aman dimainkan | Berat / kemungkinan lambat |
+| Safe to play | Heavy / possibly slow |
 | --- | --- |
 | NES, Game Boy, Game Boy Advance, Sega Genesis | PS1, Nintendo 64, PSP |
 
-## 4. Launcher ROM di HP
+## 4. Phone ROM launcher
 
-Padanan remote untuk RetroArch: buka dari HP, pilih ROM, dan RetroArch langsung
-jalan di STB dengan core yang tepat.
+The remote counterpart for RetroArch: open it from the phone, pick a ROM, and
+RetroArch starts on the STB with the right core.
 
 ```bash
-python3 launcher/rom_launcher.py     # di STB
+python3 launcher/rom_launcher.py     # on the STB
 ```
 
-- Salin ROM ke `/srv/roms/<platform>/` (mis. `nes/`, `snes/`, `gba/`).
-- Buka `http://IP-STB:8760/` di HP.
-- Atur path core di `launcher/launcher.json` (lihat contoh di bagian atas `rom_launcher.py`).
-- Tombol **Hentikan** mematikan RetroArch dari HP.
+- Copy ROMs to `/srv/roms/<platform>/` (e.g. `nes/`, `snes/`, `gba/`).
+- Open `http://STB-IP:8760/` on the phone.
+- Set core paths in `launcher/launcher.json` (see the example at the top of `rom_launcher.py`).
+- The **Stop** button kills RetroArch from the phone.
 
-## 5. STB lain (multi-model)
+## 5. Other STBs (multi-model)
 
-Semua skrip di `setup/` **tidak terikat model** - selama box menjalankan HiNAS/Linux
-(semua box HiSilicon: EC6108V9, EC6108V9C, EC6108V9U, M101, dsb.), paket ini bisa dipakai:
+All scripts in `setup/` are **model independent** - as long as the box runs
+HiNAS/Linux (every HiSilicon box: EC6108V9, EC6108V9C, EC6108V9U, M101, etc.),
+this package works:
 
-- `stb-common.sh` - deteksi board (`/proc/device-tree/model`), display (`/dev/dri`, `/dev/fb0`),
-  audio ALSA, pembukaan firewall ufw, dan peringatan HDMI.
-- `check-stb.sh` - **jalankan pertama kali** di box: menampilkan model, RAM, display, audio,
-  internet, dan rekomendasi apa yang akan berjalan.
-- `uninstall-all.sh` - mencopot semua service yang dipasang (media & ROM tetap utuh).
+- `stb-common.sh` - detects the board (`/proc/device-tree/model`), display (`/dev/dri`, `/dev/fb0`),
+  ALSA audio, opens the ufw firewall, and warns about HDMI.
+- `check-stb.sh` - **run this first** on the box: shows model, RAM, display, audio,
+  internet, and what is likely to work.
+- `uninstall-all.sh` - removes every installed service (media & ROMs are left intact).
 
-Alur untuk STB apa pun:
+Workflow for any STB:
 
 ```bash
-bash check-stb.sh                 # lihat kemampuan box
-sudo bash install-dashboard.sh    # pilih modul yang cocok
+bash check-stb.sh                 # see what the box can do
+sudo bash install-dashboard.sh    # pick the modules that fit
 sudo bash install-media-remote.sh
 sudo bash install-retroarch.sh
 ```
 
-Perbedaan antar model umumnya di HDMI/kernel (bukan di skrip kami), jadi hasil
-`check-stb.sh` yang menentukan modul mana yang akan tampil di TV.
+Differences between models are usually in HDMI/kernel (not in our scripts), so
+the output of `check-stb.sh` decides which module will show up on the TV.
 
-## Batasan yang perlu diketahui
+## Known limitations
 
-- **HDMI**: kernel HiNAS mungkin belum mengaktifkan output layar. Cek `/dev/fb0`
-  atau `/dev/dri`. Kalau tidak ada, kiosk/emulator tidak akan tampil di TV -
-  dashboard dan remote tetap bisa dibuka dari HP/PC di jaringan yang sama.
-- **GPU**: akselerasi GLES di Hi3798 bergantung pada driver Mali di build HiNAS.
-  Kalau RetroArch/mpv gagal tampil, coba lewat X (kiosk) atau vo alternatif.
-- **Sudah diuji di PC**: dashboard (browser), bridge remote (dengan mpv palsu).
-- **Belum bisa diuji tanpa perangkat**: skrip setup di STB, kiosk, mpv di HDMI,
-  dan RetroArch. Jalankan dan lihat pesan error-nya; skrip dibuat defensif dengan
-  peringatan jelas.
+- **HDMI**: the HiNAS kernel may not enable the display output yet. Check `/dev/fb0`
+  or `/dev/dri`. If neither exists, the kiosk/emulator will not show on the TV -
+  the dashboard and remote can still be opened from a phone/PC on the same network.
+- **GPU**: GLES acceleration on Hi3798 depends on the Mali driver in the HiNAS build.
+  If RetroArch/mpv fail to display, try through X (kiosk) or an alternative vo.
+- **Tested on PC**: dashboard (browser), remote bridge (with a fake mpv).
+- **Not testable without the device**: the setup scripts on the STB, the kiosk,
+  mpv over HDMI, and RetroArch. Run them and read the error output; the scripts
+  are written defensively with clear warnings.
 
-## Struktur
+## Structure
 
 ```
 stb-hinas/
@@ -131,4 +140,9 @@ stb-hinas/
   setup/       stb-common.sh · check-stb.sh
                install-dashboard.sh · install-media-remote.sh · install-retroarch.sh
                uninstall-all.sh
+  test/        check_pages.py
 ```
+
+## License
+
+MIT - see [LICENSE](LICENSE).

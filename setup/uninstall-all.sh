@@ -8,6 +8,7 @@
 set -uo pipefail
 
 SRC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# shellcheck source=setup/stb-common.sh
 . "$SRC_DIR/stb-common.sh"
 
 require_linux

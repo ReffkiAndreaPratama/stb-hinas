@@ -9,3 +9,7 @@ Desktop.ini
 
 # Config lokal launcher (berisi path core perangkat)
 launcher/launcher.json
+
+# Python
+__pycache__/
+*.pyc
