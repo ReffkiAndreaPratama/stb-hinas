@@ -74,10 +74,13 @@
     roms.forEach((rom) => {
       const row = document.createElement('button');
       row.className = 'rom-row';
-      row.innerHTML = `<span class="plat">${esc(rom.platform)}</span>
+      row.innerHTML = `<img class="cover" alt="" src="/api/cover?rom=${encodeURIComponent(rom.rom)}">
+        <span class="plat">${esc(rom.platform)}</span>
         <span class="name">${esc(rom.rom)}</span>
         <span class="size">${fmtBytes(rom.size)}</span>
         <span class="play">▶</span>`;
+      const cover = row.querySelector('.cover');
+      cover.addEventListener('error', () => { cover.style.display = 'none'; });
       row.addEventListener('click', async () => {
         try {
           await api('/api/play', 'POST', { rom: rom.rom });

@@ -27,10 +27,12 @@ import json
 import os
 import subprocess
 import sys
+import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import unquote, urlparse
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+COVER_DIR = os.path.join(HERE, '.covers')
 
 DEFAULT_CONFIG = {
     'port': 8760,
@@ -59,7 +61,61 @@ EXT_PLATFORM = {
 }
 
 MIME = {'.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8',
-        '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml'}
+        '.js': 'application/javascript; charset=utf-8', '.svg': 'image/svg+xml',
+        '.png': 'image/png'}
+
+# Nama sistem di database libretro-thumbnails
+THUMB_SYSTEMS = {
+    'nes': 'Nintendo_-_Nintendo_Entertainment_System',
+    'snes': 'Nintendo_-_Super_Nintendo_Entertainment_System',
+    'gb': 'Nintendo_-_Game_Boy',
+    'gbc': 'Nintendo_-_Game_Boy_Color',
+    'gba': 'Nintendo_-_Game_Boy_Advance',
+    'genesis': 'Sega_-_Mega_Drive_-_Genesis',
+    'n64': 'Nintendo_-_Nintendo_64',
+    'psx': 'Sony_-_PlayStation',
+}
+
+THUMB_BASE = 'https://raw.githubusercontent.com/libretro-thumbnails/{system}/master/Named_Boxarts/{name}.png'
+
+
+def clean_thumb_name(filename):
+    """Aturan penamaan libretro-thumbnails (best effort)."""
+    name = os.path.splitext(os.path.basename(filename))[0]
+    for char in ['&', '/', ':', '*', '`', '<', '>', '?', '\\', '|', '"']:
+        name = name.replace(char, '_')
+    return name
+
+
+def get_cover(rel_rom):
+    """Unduh (sekali) & kembalikan bytes cover, atau None."""
+    if not rel_rom:
+        return None
+    platform = platform_for(rel_rom)
+    system = THUMB_SYSTEMS.get(platform)
+    if not system:
+        return None
+
+    clean = clean_thumb_name(rel_rom)
+    cache_name = (system + '__' + clean + '.png').replace('/', '_').replace('\\', '_')
+    cache_path = os.path.join(COVER_DIR, cache_name)
+    if os.path.isfile(cache_path):
+        with open(cache_path, 'rb') as fh:
+            return fh.read()
+
+    url = THUMB_BASE.format(system=system, name=urllib.request.quote(clean))
+    try:
+        req = urllib.request.Request(url, headers={'User-Agent': 'STB-Rom-Launcher/1.0'})
+        with urllib.request.urlopen(req, timeout=12) as resp:
+            data = resp.read()
+        if not data:
+            return None
+        os.makedirs(COVER_DIR, exist_ok=True)
+        with open(cache_path, 'wb') as fh:
+            fh.write(data)
+        return data
+    except Exception:  # noqa: BLE001 - 404/timeout: tampilkan placeholder
+        return None
 
 CONFIG = dict(DEFAULT_CONFIG)
 CONFIG_PATH = os.path.join(HERE, 'launcher.json')
@@ -191,6 +247,19 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == '/api/status':
             self._json({'ok': True, **status()})
+            return
+        if path == '/api/cover':
+            query = urlparse(self.path).query
+            rom = ''
+            for pair in query.split('&'):
+                key, _, value = pair.partition('=')
+                if key == 'rom':
+                    rom = unquote(value)
+            data = get_cover(rom)
+            if data:
+                self._send(200, data, 'image/png')
+            else:
+                self._json({'ok': False, 'message': 'Cover tidak ditemukan'}, 404)
             return
         self._static(path)
 
